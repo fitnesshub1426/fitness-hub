@@ -566,24 +566,26 @@ function bad(m,id){ clr(); $("err").textContent=m; $(id).classList.add("bad"); $
 $("info").onclick = e => { e.preventDefault(); toast("Add program link or WhatsApp number"); };
 $("eye").onclick = () => { const p=$("p"); p.type = p.type==="password" ? "text" : "password"; };
 $("fp").onclick = e => { e.preventDefault(); toast("Contact your coach to reset"); };
-$("go").onclick = () => {
+$("go").onclick = async () => {
   const u = $("u").value.trim().toLowerCase(), p = $("p").value;
-  if(!u || !p){ bad("Enter your username and password.", !u?"u":"p"); return; }
-  if(u===ADMIN.user){ if(p!==ADMIN.pass){ bad("Wrong password. Try again.","p"); return; } clr(); showAdmin(); return; }
-  let key=u, c = CLIENTS[u];
-  if(!c && u.includes("@")){ const k=Object.keys(CLIENTS).find(x=>String(CLIENTS[x].email||"").toLowerCase()===u); if(k){ key=k; c=CLIENTS[k]; } }
-  if(!c){
-    const a=(S.intake||[]).find(r=>r.acct&&r.acct.email===u&&r.acct.status==="pending");
-    if(a){ if(p!==a.acct.pass){ bad("Wrong password. Try again.","p"); return; } bad("Your account is awaiting activation. You can log in once your coach confirms your payment.","u"); return; }
-    bad("We couldn’t find that email or username.","u"); return;
+  if(!u || !p){ bad(Z("Enter your email and password.","اكتب البريد الإلكتروني وكلمة المرور."), !u?"u":"p"); return; }
+  if(!u.includes("@")){
+    const c=CLIENTS[u];
+    if(c && !c.uid && c.pass && p===c.pass){ const gm=gate(c); if(gm){ bad(gm,"u"); return; } clr(); try{localStorage.setItem("fh_last",u)}catch(e){} try{ if($("rem").checked) localStorage.setItem("fh_user", u); else localStorage.removeItem("fh_user"); }catch(e){} show(c); return; }
+    bad(Z("Log in with the email you registered with.","سجّل الدخول بالبريد الإلكتروني اللي سجّلت بيه."),"u"); return;
   }
-  if(p!==c.pass){ bad("Wrong password. Try again.","p"); return; }
-  const gm=gate(c); if(gm){ bad(gm,"u"); return; }
-  clr(); try{localStorage.setItem("fh_last",key)}catch(e){}
-  try{ if($("rem").checked) localStorage.setItem("fh_user", key); else localStorage.removeItem("fh_user"); }catch(e){}
-  show(c);
+  const b=$("go"), t0=b.textContent; b.disabled=true; b.textContent="...";
+  try{
+    const j=await sbSignIn(u,p); j.keep=$("rem").checked; sesSave(j);
+    const m=await afterLogin();
+    if(m){ await sbOut(true); bad(m,"u"); }
+    else clr();
+  }catch(e){
+    if(e.status===400||e.status===401||e.status===422) bad(Z("Wrong email or password.","البريد الإلكتروني أو كلمة المرور غير صحيحة."),"p");
+    else bad(Z("Can\u2019t connect. Check your internet and try again.","تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى."),"p");
+  }finally{ b.disabled=false; b.textContent=t0; }
 };
-$("out").onclick = () => { try{ localStorage.removeItem("fh_user"); }catch(e){} $("menu").classList.add("hidden"); $("app").classList.add("hidden"); $("landing").classList.remove("hidden"); $("p").value=""; };
+$("out").onclick = () => { sbOut(); try{ localStorage.removeItem("fh_user"); }catch(e){} $("menu").classList.add("hidden"); $("app").classList.add("hidden"); $("landing").classList.remove("hidden"); $("p").value=""; };
 $("burger").onclick = () => $("menu").classList.toggle("hidden");
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===b));
@@ -634,7 +636,7 @@ const RG={age:[10,100],height:[100,250],weight:[30,300],targetW:[30,300]};
 let IF={},is=0;
 
 /* ===== data store (preview: saved on this device) ===== */
-const ADMIN={user:'admin',pass:'admin123'};
+const ADMIN={user:'admin',pass:''};
 const TPL={diet:[],workout:[]},BRAND={color:'#ff9900',logo:'',welcome:'Welcome back',coach:'Your coach',wa:'',terms:'',land:{en:{},ar:{}},ob:OB.map(o=>({t:o[0],d:o[1]})),rules:RULES.map(r=>({t:r[0],d:r[1].replace(/&gt;/g,'>')})),faqEn:[{"t": "How does the coaching work?", "d": "You receive your personalized nutrition and training plan, complete your daily check-ins, do your weekly evaluation, then get your updated plan and start a new cycle."}, {"t": "What is the difference between the packages?", "d": "All packages include exactly the same services. The only difference is the duration: 1, 2, or 3 months."}, {"t": "How soon can I expect to see results?", "d": "Results vary from person to person depending on individual factors, starting point, consistency, and adherence to the program.\n\nDuring the first few weeks, you may begin noticing improvements in your daily habits, routine, energy levels, and overall relationship with food and exercise.\n\nWith consistent effort, more noticeable physical changes often become easier to identify over approximately 8–12 weeks.\n\nRemember, progress is not always linear, and meaningful results take time. Our goal at FITNESS HUB is not just short-term weight loss, but helping you build sustainable habits and achieve lasting improvements in your lifestyle and fitness."}, {"t": "Is follow-up available all the time?", "d": "Yes. Follow-ups are available 24/7. Send your questions and updates and your coach will reply."}, {"t": "What if I have a medical condition or an injury?", "d": "Share the details in your application: chronic diseases, injuries, and medication. Your plan is built around them. Every package includes medical services."}, {"t": "What happens after I apply?", "d": "Your coach reviews your answers and contacts you on WhatsApp to confirm your package and payment. Your plan starts once your payment is confirmed."}, {"t": "Are my answers private?", "d": "Yes. Only your coach sees them, and they are used only to build your plan."}],faqAr:[{"t": "كيف يعمل التدريب؟", "d": "تستلم خطتك الغذائية والتدريبية المخصصة، وتسجّل متابعتك اليومية، وتُكمل تقييمك الأسبوعي، ثم تستلم خطتك المحدّثة وتبدأ دورة جديدة."}, {"t": "ما الفرق بين الباقات؟", "d": "كل الباقات تشمل نفس الخدمات تمامًا. الفرق الوحيد هو المدة: شهر أو شهران أو 3 شهور."}, {"t": "كم من الوقت أحتاج لأرى النتائج؟", "d": "تختلف النتائج من شخص لآخر حسب العوامل الفردية ونقطة البداية والاستمرارية والالتزام بالبرنامج.\n\nفي الأسابيع الأولى قد تلاحظ تحسنًا في عاداتك اليومية وروتينك ومستوى طاقتك وعلاقتك بالطعام والتمرين.\n\nومع الجهد المستمر، تصبح التغيرات الجسدية الأوضح أسهل في الملاحظة خلال حوالي 8 إلى 12 أسبوعًا.\n\nتذكّر أن التقدم ليس دائمًا خطيًا، وأن النتائج الحقيقية تحتاج وقتًا. هدفنا في فيتنس هب ليس فقط خسارة وزن قصيرة المدى، بل مساعدتك على بناء عادات مستدامة وتحقيق تحسن دائم في أسلوب حياتك ولياقتك."}, {"t": "هل المتابعة متاحة طوال الوقت؟", "d": "نعم، المتابعة متاحة على مدار الساعة. أرسل أسئلتك ومتابعتك وسيردّ عليك مدربك."}, {"t": "ماذا لو لدي مرض مزمن أو إصابة؟", "d": "اذكر التفاصيل في طلب الانضمام: الأمراض المزمنة، الإصابات، والأدوية، لتُبنى خطتك بما يناسب حالتك. كل الباقات تشمل خدمات طبية."}, {"t": "ماذا يحدث بعد التقديم؟", "d": "يراجع مدربك إجاباتك ويتواصل معك على واتساب لتأكيد الباقة والدفع. تبدأ خطتك بعد تأكيد الدفع."}, {"t": "هل إجاباتي خاصة؟", "d": "نعم. لا يراها إلا مدربك، وتُستخدم فقط لبناء خطتك."}],coachPhoto:'',coachRole:{en:'',ar:''},coachBio:{en:'',ar:''},coachCreds:{en:'',ar:''}};
 const T0=JSON.parse(JSON.stringify(T));
 try{const d=JSON.parse(localStorage.getItem('fh_db')||'null');if(d){if(d.clients)Object.assign(CLIENTS,d.clients);if(d.tpl)Object.assign(TPL,d.tpl);if(d.brand)Object.assign(BRAND,d.brand)}}catch(e){}
@@ -642,7 +644,7 @@ const MIG=[[/Saturday is non-negotiable/g,'Weekly evaluation is non-negotiable']
 [BRAND.ob,BRAND.rules].forEach(L=>(L||[]).forEach(x=>{MIG.forEach(m=>{x.t=String(x.t||'').replace(m[0],m[1]);x.d=String(x.d||'').replace(m[0],m[1])})}));
 if(!BRAND.faqMig){const RM={faqEn:['When is my weekly evaluation?','How do I pay?'],faqAr:['\u0645\u062a\u0649 \u064a\u0643\u0648\u0646 \u062a\u0642\u064a\u064a\u0645\u064a \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064a\u061f','\u0643\u064a\u0641 \u0623\u062f\u0641\u0639\u061f']},NW={faqEn:{"t": "How soon can I expect to see results?", "d": "Results vary from person to person depending on individual factors, starting point, consistency, and adherence to the program.\n\nDuring the first few weeks, you may begin noticing improvements in your daily habits, routine, energy levels, and overall relationship with food and exercise.\n\nWith consistent effort, more noticeable physical changes often become easier to identify over approximately 8–12 weeks.\n\nRemember, progress is not always linear, and meaningful results take time. Our goal at FITNESS HUB is not just short-term weight loss, but helping you build sustainable habits and achieve lasting improvements in your lifestyle and fitness."},faqAr:{"t": "كم من الوقت أحتاج لأرى النتائج؟", "d": "تختلف النتائج من شخص لآخر حسب العوامل الفردية ونقطة البداية والاستمرارية والالتزام بالبرنامج.\n\nفي الأسابيع الأولى قد تلاحظ تحسنًا في عاداتك اليومية وروتينك ومستوى طاقتك وعلاقتك بالطعام والتمرين.\n\nومع الجهد المستمر، تصبح التغيرات الجسدية الأوضح أسهل في الملاحظة خلال حوالي 8 إلى 12 أسبوعًا.\n\nتذكّر أن التقدم ليس دائمًا خطيًا، وأن النتائج الحقيقية تحتاج وقتًا. هدفنا في فيتنس هب ليس فقط خسارة وزن قصيرة المدى، بل مساعدتك على بناء عادات مستدامة وتحقيق تحسن دائم في أسلوب حياتك ولياقتك."}};['faqEn','faqAr'].forEach(k=>{BRAND[k]=(BRAND[k]||[]).filter(x=>!RM[k].includes(x.t));if(!BRAND[k].some(x=>x.t===NW[k].t))BRAND[k].splice(Math.min(2,BRAND[k].length),0,NW[k])});BRAND.faqMig=2}
 if(!BRAND.faqMig2){['faqEn','faqAr'].forEach(k=>{BRAND[k]=(BRAND[k]||[]).filter(x=>x.t!=='How does the coaching work?'&&x.t!=='\u0643\u064a\u0641 \u064a\u0639\u0645\u0644 \u0627\u0644\u062a\u062f\u0631\u064a\u0628\u061f')});BRAND.faqMig2=1}
-const saveDB=()=>{try{localStorage.setItem('fh_db',JSON.stringify({clients:CLIENTS,tpl:TPL,brand:BRAND}))}catch(e){}};
+const saveDB=()=>{try{localStorage.setItem('fh_db',JSON.stringify({clients:CLIENTS,tpl:TPL,brand:BRAND}))}catch(e){}try{cloudPush()}catch(e){}};
 if(!CLIENTS.amr.diet){CLIENTS.amr.diet={weeks:{1:{cal:2600,p:180,c:300,f:80,water:'3.5 L',vitamins:SUPP.slice(),notes:NOTES.slice(),meals:[
 {name:'Breakfast',time:'8:00 AM',cal:700,p:45,c:85,f:20,items:[{n:'Oats',q:'80 g',alt:['Whole wheat bread','Granola']},{n:'Milk',q:'250 ml',alt:['Almond milk','Greek yogurt']},{n:'Eggs',q:'3',alt:['Tuna','Cottage cheese']}]},
 {name:'Snack',time:'11:30 AM',cal:300,p:12,c:25,f:16,items:[{n:'Nuts',q:'30 g',alt:['Peanut butter','Mixed seeds']}]},
@@ -687,7 +689,7 @@ let AV={tab:'cli',view:'list',id:null,w:1,draft:null,from:null,del:null};
 const am=()=>$('am');
 const waNum=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='2'+d;return d};
 function showAdmin(){['landing','login','app'].forEach(i=>$(i).classList.add('hidden'));$('admin').classList.remove('hidden');AV={tab:'dash',view:'list',id:null,w:1};rAdmin();window.scrollTo(0,0)}
-function admOut(){$('admin').classList.add('hidden');$('landing').classList.remove('hidden');$('p').value=''}
+function admOut(){sbOut();$('admin').classList.add('hidden');$('landing').classList.remove('hidden');$('p').value=''}
 function admTab(t){AV={tab:t,view:'list',id:null,w:1};rAdmin()}
 
 /* requests */
@@ -702,17 +704,18 @@ if(a.status==='active'){const first=String(r.name).split(' ')[0],msg=r.lang==='a
 return `<div class='sl' style='margin:18px 0 8px'>Account</div><div class='card' style='padding:6px 16px'><div class='kv'><span>Email</span><b>${esc(a.email)}</b></div><div class='kv'><span>Status</span><b><span class='pst ok'>Active</span></b></div><div class='kv'><span>Profile</span><b><span class='pst ${profDone(r)?'ok':''}'>${profDone(r)?'Complete':'Incomplete'}</span></b></div><div class='kv'><span>Username</span><b>${esc(a.client)}</b></div><div class='kv'><span>Activated</span><b>${new Date(a.at).toLocaleDateString('en-GB')}</b></div></div><a class='abtn pri' style='display:block;text-align:center;margin-top:10px' href='https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(msg)}' target='_blank' rel='noopener'>Send activation message on WhatsApp</a>`}
 return `<div class='sl' style='margin:18px 0 8px'>Account</div><div class='card' style='padding:16px'><div class='kv' style='padding-top:0'><span>Email</span><b>${esc(a.email)}</b></div><div class='kv'><span>Status</span><b><span class='pst'>Pending activation</span></b></div><div class='kv'><span>Profile</span><b><span class='pst ${profDone(r)?'ok':''}'>${profDone(r)?'Complete':'Incomplete'}</span></b></div><p class='mu2' style='margin:10px 0 12px;line-height:1.6'>The client cannot log in until you confirm the payment.</p><label class='fl2'>Payment method</label><select class='ti' id='ac-m'>${pmOpts(pmName(r.payment&&r.payment.method||r.payM))}</select><label class='fl2' style='margin-top:12px'>Amount received (EGP)</label><input class='ti' id='ac-a' type='number' inputmode='numeric' value='${r.price||(p?p.price:'')}'><label class='fl2' style='margin-top:12px'>Reference <span class='mu2'>(optional)</span></label><input class='ti' id='ac-r'><div class='ierr' id='ac-e' style='margin-top:8px'></div><button class='abtn pri' style='width:100%' onclick='actReq(${AV.id})'>Confirm payment &amp; activate</button>${r.payment&&r.payment.status==='pending_verification'?`<button class='abtn' style='width:100%;margin-top:8px' onclick='rejPay(${AV.id})'>Reject payment</button>`:''}</div>`}
 function actReq(i){const r=S.intake[i],a=r&&r.acct;if(!a||a.status==='active')return;const amt=+$('ac-a').value;if(!(amt>0)){$('ac-e').textContent='Enter the amount received.';return}
+if(!r.uid){$('ac-e').textContent='This request was not sent from the live site, so it cannot be activated.';return}
 if(Object.keys(CLIENTS).some(k=>String(CLIENTS[k].email||'').toLowerCase()===a.email)){$('ac-e').textContent='A client with this email already exists.';return}
 let u=a.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);if(u.length<3)u='client';const b=u;let k=1;while(CLIENTS[u]||u===ADMIN.user)u=b+(++k);
 const p=pk(r.package),n=x=>(+x>0?+x:'');
-CLIENTS[u]={name:r.name,pass:a.pass,email:a.email,phone:r.phone,age:n(r.age),gender:r.gender||'',height:n(r.height),goal:r.goal||'',activity:r.activity||'',notes:'',status:'',photo:'',start:+r.weight||0,current:+r.weight||0,target:+r.targetW||+r.weight||0,subStart:dk(new Date()),subWeeks:p?p.months*4:12,evalDay:'',evalTime:'20:00',created:Date.now(),diet:{weeks:{}},workout:{days:[]},fromApp:true,appId:r.id};
+CLIENTS[u]={name:r.name,pass:'',uid:r.uid,email:a.email,phone:r.phone,age:n(r.age),gender:r.gender||'',height:n(r.height),goal:r.goal||'',activity:r.activity||'',notes:'',status:'',photo:'',start:+r.weight||0,current:+r.weight||0,target:+r.targetW||+r.weight||0,subStart:dk(new Date()),subWeeks:p?p.months*4:12,evalDay:'',evalTime:'20:00',created:Date.now(),diet:{weeks:{}},workout:{days:[]},fromApp:true,appId:r.id};
 a.status='active';a.client=u;a.at=Date.now();r.done=true;r.payment=Object.assign({},r.payment,{status:'paid',method:$('ac-m').value,amount:amt,ref:$('ac-r').value.trim()||(r.payment&&r.payment.ref)||'',verifiedAt:Date.now()});
 save();saveDB();toast('Account activated');rReqDet()}
 function rejPay(i){const r=S.intake[i];if(!r||!r.payment)return;r.payment.status='failed';save();toast('Payment rejected');rReqDet()}
-function reqDel(i){if(AV.del!=='r'+i){AV.del='r'+i;rReqDet();return}S.intake.splice(i,1);save();AV={tab:'req',view:'list',id:null,w:1};rAdmin()}
+function reqDel(i){if(AV.del!=='r'+i){AV.del='r'+i;rReqDet();return}cloudDel('applications',S.intake[i]&&S.intake[i].uid);S.intake.splice(i,1);save();AV={tab:'req',view:'list',id:null,w:1};rAdmin()}
 function reqToClient(i){const r=S.intake[i];let u=String(r.name).toLowerCase().split(' ')[0].replace(/[^a-z0-9]/g,'');if(u.length<3)u='client';let b=u,k=1;while(CLIENTS[u]||u===ADMIN.user)u=b+(++k);AV={tab:'cli',view:'edit',id:null,w:1,from:i,draft:{name:r.name,username:u,phone:r.phone,pass:'',start:r.weight,current:r.weight,target:'',subStart:dk(new Date()),subWeeks:12}};rAdmin()}
 /* clients */
-function cliDel(){if(AV.del!=='c'){AV.del='c';rCliEdit();return}delete CLIENTS[AV.id];saveDB();AV={tab:'cli',view:'list',id:null,w:1};rAdmin()}
+function cliDel(){if(AV.del!=='c'){AV.del='c';rCliEdit();return}cloudDel('clients',CLIENTS[AV.id]&&CLIENTS[AV.id].uid);delete CLIENTS[AV.id];saveDB();AV={tab:'cli',view:'list',id:null,w:1};rAdmin()}
 /* diet editor */
 const adPlan=()=>CLIENTS[AV.id].diet.weeks[AV.w];
 const blankPlan=()=>({cal:2000,p:150,c:200,f:60,water:'3 L',vitamins:[],notes:[],meals:[{name:'Breakfast',time:'',cal:0,p:0,c:0,f:0,items:[]}]});
@@ -837,19 +840,22 @@ const f=(id,l,v,t,ex)=>`<div><label class='fl2'>${l}</label><input class='ti' id
 const ser=nw?[]:[{d:c.subStart,kg:c.start}].concat((c.prog&&c.prog.weights)||[]);
 am().innerHTML=`<button class='back' onclick='AV.view="list";AV.draft=null;rAdmin()'>\u2190 Back</button><div style='display:flex;align-items:center;gap:14px;margin-bottom:16px'><div class='av2' id='cph' style='width:56px;height:56px'>${AV.ph?`<img src='${AV.ph}' alt=''>`:esc((c.name||'?').slice(0,1).toUpperCase())}</div><div><h2 style='margin:0'>${nw?'New client':esc(c.name)}</h2><label class='cn' style='display:block;margin:4px 0 0;color:var(--or);cursor:pointer'>Change photo<input type='file' accept='image/*' hidden onchange='cliPhoto(this)'></label></div></div>`
 +(nw?'':`<div class='card' style='padding:14px'><div class='sl' style='margin:0 0 6px'>Weight history</div>${lineChart(ser,c.target)}${ser.length>1?hist(ser.slice(1),5):''}</div>`)
-+`<div class='iff' style='gap:16px'>${f('name','Name',c.name)}${f('username','Username',nw?c.username:AV.id,'text',nw?'':'disabled')}${f('pass','Password',c.pass)}${f('phone','Phone',c.phone||'','tel')}<div class='fr'>${f('age','Age',c.age,'number')}${sel('gender','Gender',c.gender||'',['','Male','Female'])}</div><div class='fr'>${f('height','Height (cm)',c.height,'number')}${sel('status','Status',({paused:'Paused',archived:'Archived'})[c.status]||'Active',['Active','Paused','Archived'])}</div>${f('goal','Goal',c.goal||'')}${sel('activity','Activity level',c.activity||'',['','Not very active','Lightly active','Active','Very active'])}<div class='fr'>${f('start','Start weight (kg)',c.start,'number')}${f('current','Current weight (kg)',c.current,'number')}</div>${f('target','Target weight (kg)',c.target,'number')}<div class='fr'>${f('subStart','Subscription start',c.subStart,'date')}${f('subWeeks','Weeks',c.subWeeks,'number')}</div><div class='fr'><div><label class='fl2'>Weekly evaluation day</label><select class='ti' id='cf-evalDay'><option value=''>Not set</option>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value='${i}' ${String(c.evalDay)===String(i)?'selected':''}>${d}</option>`).join('')}</select></div>${f('evalTime','Evaluation time',c.evalTime||'20:00','time')}</div><p class='mu2' style='margin:-6px 0 0'>Every client has their own evaluation day. The client sees it on Home.</p><div><label class='fl2'>Notes</label><textarea class='ti' id='cf-notes'>${esc(c.notes||'')}</textarea></div></div><div class='ierr' id='cerr'></div><button class='btn' onclick='cliSave()'>Save client</button>`
++`<div class='iff' style='gap:16px'>${f('name','Name',c.name)}${f('username','Username',nw?c.username:AV.id,'text',nw?'':'disabled')}${nw?f('email','Email (used to log in)',c.email||'','email')+f('pass','Password',c.pass):c.uid?`<p class='mu2' style='margin:0'>Login email: <b>${esc(c.email||'')}</b></p>`:f('pass','Password',c.pass)}${f('phone','Phone',c.phone||'','tel')}<div class='fr'>${f('age','Age',c.age,'number')}${sel('gender','Gender',c.gender||'',['','Male','Female'])}</div><div class='fr'>${f('height','Height (cm)',c.height,'number')}${sel('status','Status',({paused:'Paused',archived:'Archived'})[c.status]||'Active',['Active','Paused','Archived'])}</div>${f('goal','Goal',c.goal||'')}${sel('activity','Activity level',c.activity||'',['','Not very active','Lightly active','Active','Very active'])}<div class='fr'>${f('start','Start weight (kg)',c.start,'number')}${f('current','Current weight (kg)',c.current,'number')}</div>${f('target','Target weight (kg)',c.target,'number')}<div class='fr'>${f('subStart','Subscription start',c.subStart,'date')}${f('subWeeks','Weeks',c.subWeeks,'number')}</div><div class='fr'><div><label class='fl2'>Weekly evaluation day</label><select class='ti' id='cf-evalDay'><option value=''>Not set</option>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value='${i}' ${String(c.evalDay)===String(i)?'selected':''}>${d}</option>`).join('')}</select></div>${f('evalTime','Evaluation time',c.evalTime||'20:00','time')}</div><p class='mu2' style='margin:-6px 0 0'>Every client has their own evaluation day. The client sees it on Home.</p><div><label class='fl2'>Notes</label><textarea class='ti' id='cf-notes'>${esc(c.notes||'')}</textarea></div></div><div class='ierr' id='cerr'></div><button class='btn' onclick='cliSave()'>Save client</button>`
 +(nw?'':`<button class='abtn' style='width:100%;margin-top:12px' onclick='adDiet()'>Diet plan</button><button class='abtn' style='width:100%;margin-top:12px' onclick='adWork()'>Workout plan</button><button class='abtn' style='width:100%;margin-top:12px' onclick='cliDel()'>${AV.del==='c'?'Tap again to delete':'Delete client'}</button>`)}
-function cliSave(){const g=i=>$('cf-'+i).value.trim(),nw=AV.id===null,u=nw?g('username').toLowerCase():AV.id,E=m=>{$('cerr').textContent=m};
+async function cliSave(){const g=i=>($('cf-'+i)||{value:''}).value.trim(),nw=AV.id===null,u=nw?g('username').toLowerCase():AV.id,E=m=>{$('cerr').textContent=m};
 if(!g('name'))return E('Enter the client name.');
 if(nw&&!/^[a-z0-9_]{3,20}$/.test(u))return E('Username: 3 to 20 letters or numbers.');
 if(nw&&(CLIENTS[u]||u===ADMIN.user))return E('This username is already used.');
-if(g('pass').length<4)return E('Password: at least 4 characters.');
+const oc0=CLIENTS[u]||{};if(!oc0.uid&&g('pass').length<4)return E('Password: at least 4 characters.');
+if(nw&&!/^\S+@\S+\.\S+$/.test(g('email')))return E('Enter a valid email.');
 if(g('age')&&!(+g('age')>=10&&+g('age')<=100))return E('Age must be between 10 and 100.');
 if(g('height')&&!(+g('height')>=100&&+g('height')<=250))return E('Height must be between 100 and 250 cm.');
 for(const k of ['start','current','target'])if(!(+g(k)>0))return E('Enter valid weights.');
 if(!g('subStart'))return E('Choose the subscription start date.');
 if(!(+g('subWeeks')>=1&&+g('subWeeks')<=60))return E('Weeks must be between 1 and 60.');
-const old=CLIENTS[u]||{};CLIENTS[u]=Object.assign({},old,{name:g('name'),pass:g('pass'),phone:g('phone'),age:g('age')?+g('age'):'',gender:g('gender'),height:g('height')?+g('height'):'',goal:g('goal'),activity:g('activity'),notes:$('cf-notes').value.trim(),status:g('status').toLowerCase(),photo:AV.ph||'',start:+g('start'),current:+g('current'),target:+g('target'),subStart:g('subStart'),subWeeks:+g('subWeeks'),evalDay:g('evalDay')===''?'':+g('evalDay'),evalTime:g('evalTime')||'20:00',created:old.created||Date.now(),diet:old.diet||{weeks:{}},workout:old.workout||{days:[]}});
+const old=CLIENTS[u]||{};let nuid=old.uid||'';
+if(nw&&ROLE==='admin'){try{const j=await sbSignUp(g('email').toLowerCase(),g('pass'));if(!j.user||!j.user.id)throw new Error('x');nuid=j.user.id}catch(e){return E(e.status===422||/already/i.test(e.message||'')?'This email already has an account.':'Could not create the login. Check the internet and try again.')}}
+CLIENTS[u]=Object.assign({},old,{email:nw?g('email').toLowerCase():old.email,uid:nuid,name:g('name'),pass:nuid?'':g('pass'),phone:g('phone'),age:g('age')?+g('age'):'',gender:g('gender'),height:g('height')?+g('height'):'',goal:g('goal'),activity:g('activity'),notes:$('cf-notes').value.trim(),status:g('status').toLowerCase(),photo:AV.ph||'',start:+g('start'),current:+g('current'),target:+g('target'),subStart:g('subStart'),subWeeks:+g('subWeeks'),evalDay:g('evalDay')===''?'':+g('evalDay'),evalTime:g('evalTime')||'20:00',created:old.created||Date.now(),diet:old.diet||{weeks:{}},workout:old.workout||{days:[]}});
 if(nw&&AV.from!=null&&S.intake[AV.from]){S.intake[AV.from].done=true;save()}saveDB();toast('Client saved');AV={tab:'cli',view:'edit',id:u,w:1,from:null,draft:null,del:null,ph:undefined,q:AV.q,f:AV.f,s:AV.s};rAdmin()}
 /* templates */
 function tplBox(k){const L=TPL[k],hint=k==='diet'?`Applies to Week ${AV.w} of this client.`:'Replaces this client\u2019s whole workout.';
@@ -1091,10 +1097,13 @@ async function submitIn(){if(SUB)return;const e=validateAll();if(e){ferr(e[0],e[
 IS.forEach(st=>(st.f||[]).forEach(f=>{if(f.t==='yn'&&IF[f.k]!=='Yes')delete IF[f.k+'_d']}));if(IF.gym!=='Yes')delete IF.gymNow;
 const p=pk(IF.package);SUB=true;const nb=$('nb');if(nb){nb.disabled=true;nb.textContent=Z('Submitting...','جارٍ الإرسال...')}
 let r=recOf(IF._rid);if(!r)r=ensureApp();
-if(r.payment&&(r.payment.status==='pending_verification'||r.payment.status==='paid')){DONE={n:String(r.name||'').trim().split(' ')[0],full:r.name,rid:r.id,pid:p.id,pm:r.payment.method,amt:r.price,ref:r.payment.ref||''};S.intakeDraft=null;IF={};SUB=false;rDone();return}
+if(r.uid&&r.payment&&(r.payment.status==='pending_verification'||r.payment.status==='paid')){DONE={n:String(r.name||'').trim().split(' ')[0],full:r.name,rid:r.id,pid:p.id,pm:r.payment.method,amt:r.price,ref:r.payment.ref||''};S.intakeDraft=null;IF={};SUB=false;rDone();return}
 PKEYS().forEach(k=>{if(IF[k]!==undefined&&IF[k]!=='')r[k]=IF[k]});
 r.package=p.id;r.price=pkgPrice(p.id);r.payM=IF.payM;r.pdone=true;r.pat=Date.now();
-r.payment={status:'pending_verification',method:IF.payM,amount:r.price,ref:String(IF.txref||'').trim(),receipt:IF.rcpt||'',at:Date.now()};
+const pay={status:'pending_verification',method:IF.payM,amount:r.price,ref:String(IF.txref||'').trim(),receipt:IF.rcpt||'',at:Date.now()};
+try{await cloudSubmit(r,pay,IF.pass||(r.acct&&r.acct.pass))}catch(e){SUB=false;if(nb){nb.disabled=false;nb.textContent=U(Z('I have completed the payment','لقد أتممت عملية الدفع'))}
+if(e.code==='exists')ferr('email',Z('This email already has an account. Please log in instead.','هذا البريد مسجّل بالفعل. من فضلك سجّل الدخول بدلًا من ذلك.'));else ferr('consent',Z('Could not send your application. Check your internet and press the button again.','تعذّر إرسال طلبك. تأكد من الإنترنت واضغط الزر مرة أخرى.'));return}
+r.payment=pay;if(r.acct)delete r.acct.pass;
 save();DONE={n:String(r.name||'').trim().split(' ')[0],full:r.name,rid:r.id,pid:p.id,pm:IF.payM,amt:r.price,ref:IF.txref||''};S.intakeDraft=null;IF={};SUB=false;rDone()}
 function openIntake(id){DONE=null;MODE='a';REC=null;IF=S.intakeDraft||{};if(id)IF.package=id;else if(!IF.package&&LPK)IF.package=LPK;IF._pre=!!IF.package;is=0;rIn();$('intake').classList.remove('hidden');$('intake').scrollTop=0;document.body.style.overflow='hidden'}
 function closeIn(){MODE='a';REC=null;$('intake').classList.add('hidden');document.body.style.overflow=''}
@@ -1149,7 +1158,75 @@ Object.assign(T.en,{trT:'Results',tabTr:'Transformations',tabCh:'Champions'});
 Object.assign(T.ar,{trT:'\u0627\u0644\u0646\u062a\u0627\u0626\u062c',tabTr:'\u0627\u0644\u062a\u062d\u0648\u0651\u0644\u0627\u062a',tabCh:'\u0627\u0644\u0623\u0628\u0637\u0627\u0644'});
 setTimeout(()=>{const f=$('wfab');if(f)f.classList.add('in')},700);
 applyLang();
-try{ const s = localStorage.getItem("fh_user"); if(s && CLIENTS[s] && !gate(CLIENTS[s])) show(CLIENTS[s]); }catch(e){}
+
+/* ===== Supabase cloud layer ===== */
+const SB={url:'https://kbybsuaxbpoemfwydof.supabase.co',key:'sb_publishable_krbj8kI2OGxg478SoljReA_zIwfPYXu',admin:'a53e1de3-fffe-4052-8bcf-0bbd99292ee6'};
+var ROLE='',SES=null,PT=null,BUSY=false,LASTP={};
+try{SES=JSON.parse(localStorage.getItem('fh_sb')||sessionStorage.getItem('fh_sb')||'null')}catch(e){}
+function sesSave(s){SES=s;try{localStorage.removeItem('fh_sb');sessionStorage.removeItem('fh_sb');if(s)(s.keep?localStorage:sessionStorage).setItem('fh_sb',JSON.stringify(s))}catch(e){}}
+async function sbf(path,o){o=o||{};const h=Object.assign({apikey:SB.key,'Content-Type':'application/json'},o.h||{});const t=o.tok!==undefined?o.tok:(SES&&SES.access_token);if(t)h.Authorization='Bearer '+t;
+ const r=await fetch(SB.url+path,{method:o.m||'GET',headers:h,body:o.b!==undefined?JSON.stringify(o.b):undefined});let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error((j&&(j.msg||j.error_description||j.message||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j}
+const sbSignUp=(email,password)=>sbf('/auth/v1/signup',{m:'POST',b:{email,password},tok:null});
+const sbSignIn=(email,password)=>sbf('/auth/v1/token?grant_type=password',{m:'POST',b:{email,password},tok:null});
+async function sbRefresh(){if(!SES||!SES.refresh_token)return false;try{const j=await sbf('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:SES.refresh_token},tok:null});j.keep=SES.keep;sesSave(j);return true}catch(e){return false}}
+async function rest(p,o){o=o||{};try{return await sbf('/rest/v1/'+p,o)}catch(e){if((e.status===401||/jwt/i.test(e.message))&&o.tok===undefined&&await sbRefresh())return sbf('/rest/v1/'+p,o);throw e}}
+const UPS={m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function cleanApp(r){const d=clone(r);if(d.acct)delete d.acct.pass;delete d.pass;delete d.pass2;return d}
+async function cloudSubmit(r,pay,pw){
+ const em=String(r.email||'').toLowerCase();let j;
+ try{j=await sbSignUp(em,pw)}catch(e){
+  if(e.status===422||/already/i.test(e.message||'')){try{j=await sbSignIn(em,pw)}catch(e2){const x=new Error('exists');x.code='exists';throw x}}else throw e}
+ if(!j||!j.access_token)throw new Error('no session');
+ const id=j.user.id,ex=await rest('applications?id=eq.'+id+'&select=id',{tok:j.access_token});
+ const d=cleanApp(Object.assign({},r,{payment:pay,pdone:true,uid:id}));
+ if(!ex.length)await rest('applications',{m:'POST',tok:j.access_token,h:{Prefer:'return=minimal'},b:{id,email:em,data:d}});
+ r.uid=id}
+async function loadBrand(){try{const s=await rest('settings?key=eq.brand&select=value',{tok:null});if(s&&s[0]&&s[0].value){Object.assign(BRAND,s[0].value);try{localStorage.setItem('fh_db',JSON.stringify({clients:CLIENTS,tpl:TPL,brand:BRAND}))}catch(e){}applyBrand()}}catch(e){}}
+async function loadAdmin(){
+ const [a,c,s]=await Promise.all([rest('applications?select=id,data,created_at&order=created_at.asc'),rest('clients?select=id,data'),rest('settings?select=key,value')]);
+ S.intake=a.map(x=>Object.assign(x.data,{uid:x.id}));LASTP={};a.forEach(x=>{LASTP['a'+x.id]=JSON.stringify(cleanApp(S.intake.find(r=>r.uid===x.id)))});
+ Object.keys(CLIENTS).forEach(k=>{if(CLIENTS[k].uid)delete CLIENTS[k]});
+ c.forEach(x=>{const d=x.data;d.uid=x.id;CLIENTS[d.u||('c'+x.id.slice(0,6))]=d;LASTP['c'+x.id]=JSON.stringify(Object.assign({},d,{pass:''}))});
+ s.forEach(x=>{if(x.key==='brand'){Object.assign(BRAND,x.value);LASTP.brand=JSON.stringify(BRAND)}if(x.key==='tpl'){if(x.value.diet)TPL.diet=x.value.diet;if(x.value.workout)TPL.workout=x.value.workout;LASTP.tpl=JSON.stringify(TPL)}});
+ try{localStorage.setItem('fh_state',JSON.stringify(S))}catch(e){}try{localStorage.setItem('fh_db',JSON.stringify({clients:CLIENTS,tpl:TPL,brand:BRAND}))}catch(e){}
+ applyBrand()}
+function cloudPush(){if(ROLE!=='admin')return;clearTimeout(PT);PT=setTimeout(doPush,700)}
+async function doPush(){if(ROLE!=='admin')return;if(BUSY){PT=setTimeout(doPush,700);return}BUSY=true;
+ try{
+  const apps=[],cls=[],sets=[],mark=[];
+  (S.intake||[]).filter(r=>r.uid).forEach(r=>{const d=cleanApp(r),s=JSON.stringify(d);if(LASTP['a'+r.uid]!==s){apps.push({id:r.uid,email:r.email||'',data:d,updated_at:new Date().toISOString()});mark.push(['a'+r.uid,s])}});
+  Object.keys(CLIENTS).forEach(k=>{const c=CLIENTS[k];if(!c.uid)return;const d=Object.assign({},c,{u:k,pass:''}),s=JSON.stringify(d);if(LASTP['c'+c.uid]!==s){cls.push({id:c.uid,data:d,updated_at:new Date().toISOString()});mark.push(['c'+c.uid,s])}});
+  const bs=JSON.stringify(BRAND),ts=JSON.stringify(TPL);
+  if(LASTP.brand!==bs){sets.push({key:'brand',value:BRAND});mark.push(['brand',bs])}
+  if(LASTP.tpl!==ts){sets.push({key:'tpl',value:TPL});mark.push(['tpl',ts])}
+  if(apps.length)await rest('applications?on_conflict=id',Object.assign({b:apps},UPS));
+  if(cls.length)await rest('clients?on_conflict=id',Object.assign({b:cls},UPS));
+  if(sets.length)await rest('settings?on_conflict=key',Object.assign({b:sets},UPS));
+  mark.forEach(m=>{LASTP[m[0]]=m[1]})
+ }catch(e){try{toast(Z('Cloud save failed. Check the internet.','تعذّر الحفظ على السيرفر. تأكد من الإنترنت.'))}catch(x){}PT=setTimeout(doPush,8000)}
+ BUSY=false}
+async function cloudDel(t,id){if(ROLE!=='admin'||!id)return;try{await rest(t+'?id=eq.'+id,{m:'DELETE'});delete LASTP[(t==='clients'?'c':'a')+id]}catch(e){try{toast(Z('Delete failed. Try again.','تعذّر الحذف. حاول مرة أخرى.'))}catch(x){}}}
+async function afterLogin(){
+ const id=SES&&SES.user&&SES.user.id;if(!id)return 'x';
+ if(id===SB.admin){ROLE='admin';await loadAdmin();showAdmin();return ''}
+ const rows=await rest('clients?id=eq.'+id+'&select=data');
+ if(!rows.length)return Z('Your account is awaiting activation. You can log in once your coach confirms your payment.','حسابك في انتظار التفعيل. تقدر تسجّل الدخول بعد ما المدرب يؤكد الدفع.');
+ const d=rows[0].data;d.uid=id;const key=d.u||'me';const gm=gate(d);if(gm)return gm;
+ ROLE='client';CLIENTS[key]=d;try{localStorage.setItem('fh_last',key)}catch(e){}show(d);return ''}
+async function sbOut(quiet){const wasAdmin=ROLE==='admin',wasClient=ROLE==='client';clearTimeout(PT);
+ try{if(SES&&SES.access_token)await sbf('/auth/v1/logout',{m:'POST'})}catch(e){}
+ sesSave(null);ROLE='';
+ if(wasAdmin||wasClient){try{if(wasAdmin)S.intake=[];Object.keys(CLIENTS).forEach(k=>{if(CLIENTS[k].uid)delete CLIENTS[k]});localStorage.setItem('fh_state',JSON.stringify(S));localStorage.setItem('fh_db',JSON.stringify({clients:CLIENTS,tpl:wasAdmin?{diet:[],workout:[]}:TPL,brand:BRAND}))}catch(e){}if(wasAdmin){TPL.diet=[];TPL.workout=[]}}}
+async function bootCloud(){loadBrand();
+ if(SES&&SES.refresh_token){try{if(!(await sbRefresh()))throw 0;const m=await afterLogin();if(m){await sbOut(true)}}catch(e){if(e&&e.status&&e.status>=500){}else{sesSave(null);ROLE=''}}}
+ else{try{const s=localStorage.getItem("fh_user");if(s&&CLIENTS[s]&&!CLIENTS[s].uid&&!gate(CLIENTS[s]))show(CLIENTS[s])}catch(e){}}}
+setInterval(async()=>{if(ROLE!=='admin'||BUSY||PT||document.hidden)return;try{const a=await rest('applications?select=id,data&order=created_at.asc');
+ const cur=JSON.stringify((S.intake||[]).filter(r=>r.uid).map(r=>r.uid));const nw=a.map(x=>x.id);const known=JSON.parse(cur);
+ const add=a.filter(x=>!known.includes(x.id));if(!add.length)return;add.forEach(x=>{const d=Object.assign(x.data,{uid:x.id});S.intake.push(d);LASTP['a'+x.id]=JSON.stringify(cleanApp(d))});
+ try{localStorage.setItem('fh_state',JSON.stringify(S))}catch(e){}if(AV&&AV.view==='list')rAdmin()}catch(e){}},30000);
+bootCloud();
 </script>
 </body>
 </html>
