@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fitness Hub | Nutrition & Training Coaching</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23ff9900'%3EFH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Personal diet and workout plans with weekly follow-up, built by a nutrition specialist. خطط غذاء وتمرين شخصية مع متابعة أسبوعية.">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fitness Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website"><meta property="og:title" content="Fitness Hub"><meta property="og:description" content="Your plan. Your coach. Real results.">
 <style>
 :root{--bg:#0e0e0e;--card:#171717;--line:#2a2a2a;--text:#f2f2f2;--mute:#9a9a9a;--or:#ff9900;--wa:#25d366;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1645,7 +1645,8 @@ setInterval(async()=>{if(ROLE!=='admin'||BUSY||PT||document.hidden)return;try{co
  const cur=JSON.stringify((S.intake||[]).filter(r=>r.uid).map(r=>r.uid));const nw=a.map(x=>x.id);const known=JSON.parse(cur);
  const add=a.filter(x=>!known.includes(x.id));if(!add.length)return;add.forEach(x=>{const d=Object.assign(x.data,{uid:x.id});S.intake.push(d);LASTP['a'+x.id]=JSON.stringify(cleanApp(d))});
  try{localStorage.setItem('fh_state',JSON.stringify(S))}catch(e){}if(AV&&AV.view==='list')rAdmin()}catch(e){}},30000);
+try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)toLogin()}catch(e){}
 bootCloud();
 </script>
-</body>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}</script></body>
 </html>
