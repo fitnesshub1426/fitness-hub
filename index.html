@@ -6,7 +6,7 @@
 <title>Fitness Hub | Nutrition & Training Coaching</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23ff9900'%3EFH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Personal diet and workout plans with weekly follow-up, built by a nutrition specialist. خطط غذاء وتمرين شخصية مع متابعة أسبوعية.">
 <meta name="theme-color" content="#0e0e0e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fitness Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:type" content="website"><meta property="og:title" content="Fitness Hub"><meta property="og:description" content="Your plan. Your coach. Real results.">
+<meta property="og:type" content="website"><meta property="og:title" content="Fitness Hub"><meta property="og:description" content="Real plans. Real follow-ups. Real results.">
 <style>
 :root{--bg:#0e0e0e;--card:#171717;--line:#2a2a2a;--text:#f2f2f2;--mute:#9a9a9a;--or:#ff9900;--wa:#25d366;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -39,6 +39,7 @@ button{font:inherit;cursor:pointer;border:0}
 @media (prefers-reduced-motion:reduce){#login .logo,#login .tag,#login .box{animation-name:fade}}
 .box{background:transparent;border:none;padding:4px;margin-top:22px;text-align:left}
 #login .btn{background:transparent;color:var(--or);border:1.5px solid var(--or)}
+
 
 /* login v2 */
 #login .logo img{width:27%;max-width:110px}#login:not(.hidden){display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100dvh;padding-top:12px;padding-bottom:12px;box-sizing:border-box}#login .bk{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px}
@@ -596,6 +597,28 @@ select.ti{appearance:none;-webkit-appearance:none}
 .dcw-msg{background:#2a1208;border:1px solid #6b2a10;color:#ffb89a;border-radius:12px;padding:11px 14px;font-size:13px;margin:0 0 12px}
 .dcw-th{text-align:center;border-color:#4a3209;background:#201607}.dcw-th b{color:var(--or);letter-spacing:.5px;font-size:14px;line-height:1.5}.dcw-th p{margin:6px 0 0;color:var(--mute);font-size:13px}
 .dcw-ev{text-align:center;padding:22px 18px}.dcw-evh{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--or);margin-bottom:8px}.dcw-evh svg{width:20px;height:20px}.dcw-evh b{font-size:16px;letter-spacing:1px}.dcw-ev p{color:var(--mute);font-size:14px;line-height:1.6;margin:0 0 16px}
+/* ===== 13 updates ===== */
+/* header auto-hide */
+#landing .lh{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -22px;padding-left:22px;padding-right:22px;transition:transform .28s ease;will-change:transform}
+@media(min-width:1000px){#landing .lh{margin:0 -40px;padding-left:40px;padding-right:40px}}
+#landing .lnav{top:var(--lhh,0px);transition:top .28s ease}
+#landing .lh.hh,#app header.hh{transform:translateY(-105%)}
+#app header{transition:transform .28s ease;will-change:transform}
+/* home cards typography */
+.dh-n .dh-t,.dh-c .dh-t{font-size:15px;font-weight:800;letter-spacing:.8px;color:#fff;margin:0 0 4px}
+.dh-n .dh-s,.dh-c .dh-s{font-size:13px;font-weight:400;color:rgba(255,255,255,.62);margin:0}
+/* food quantity next to name */
+.nx-fi{display:grid;grid-template-columns:minmax(0,58%) minmax(0,1fr);justify-content:start;align-items:baseline;gap:14px}
+.nx-fi b{text-align:start;white-space:nowrap;font-weight:700}
+/* white outlines on nutrition cards */
+.nx-meal,#diet .nx .nx-wc{border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:16px}
+/* smaller calendar cards */
+.dcw-cal{gap:6px}.dcw-c{width:48px;gap:4px;padding:9px 3px;border-radius:15px}.dcw-c small{font-size:10px}.dcw-c b{font-size:19px}.dcw-c .ic{height:16px}.dcw-c .ic svg{width:14px;height:14px}
+/* new client: plans not ready */
+.dh-wait{text-align:center;padding:26px 20px}.dh-wait h2{margin:0 0 10px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.3px}.dh-wait p{margin:0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.7);font-weight:500}
+#app.wait #bnav,#app.wait .tabs,#app.wait .card.coach,#app.wait #profb{display:none!important}
+#app.wait main.wrap{padding-bottom:24px}
+#nxcap{width:880px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -631,7 +654,6 @@ select.ti{appearance:none;-webkit-appearance:none}
     <div class="row"><label><input type="checkbox" id="rem"> Remember Me</label><a href="#" id="fp">Forgot Password?</a></div>
     <div class="err" id="err"></div>
     <div class="act"><button class="btn" id="go">LOGIN →</button></div>
-    <a href="#" class="info" id="info">Not a client? See the program</a>
   </div>
 </section>
 
@@ -664,7 +686,7 @@ select.ti{appearance:none;-webkit-appearance:none}
 <nav id="bnav" aria-label="Main">
     <button class="tab bn" data-t="home" id="bn-home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Home</span></button>
     <button class="tab bn" data-t="check" id="bn-check"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>Daily Check</span></button>
-    <button class="tab bn" data-t="work" id="bn-work"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Workout</span></button>
+    
     <button class="tab bn" data-t="diet" id="bn-diet"><svg viewBox="0 0 24 24"><path d="M5 3v6a2 2 0 004 0V3M7 3v18M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Nutrition</span></button>
     <button class="tab bn" data-t="progress" id="bn-progress"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8"/></svg><span>Progress</span></button>
   </nav>
@@ -693,18 +715,32 @@ const back=()=>`<button class='back' onclick='goHome()'>← Back</button>`;
 const MEALS=[['Breakfast',100,['oats','milk','egg'],[50,20,10]],['Snack',150,['nuts'],[0,5,20]]],GROC=['Eggs','Milk','Nuts','Oats'],SUPP=['Vitamin D3 - 1 tablet after breakfast','Omega 3 - 1 capsule with lunch','Magnesium - 1 tablet before sleep'],Q=['💧 Drink Water - 3.5 L',...SUPP];
 const WK=[['Push Day','Chest • Shoulders • Triceps',[['Bench Press','4 × 6-8',4,90],['Incline DB Press','3 × 8-10',3,90],['Overhead Press','3 × 8-10',3,90],['Lateral Raise','3 × 12-15',3,60],['Triceps Pushdown','3 × 10-12',3,60]]],['Pull Day','Back • Biceps',[['Deadlift','3 × 5',3,120],['Lat Pulldown','3 × 8-10',3,90],['Barbell Row','3 × 8-10',3,90],['Biceps Curl','3 × 10-12',3,60]]],['Leg Day','Quads • Hamstrings • Calves',[['Squat','4 × 6-8',4,120],['Leg Press','3 × 10-12',3,90],['Romanian Deadlift','3 × 8-10',3,90],['Calf Raise','4 × 12-15',4,60]]],['Rest','Recovery',[]],['Upper Body','Chest • Back • Arms',[['Incline Press','3 × 8-10',3,90],['Cable Row','3 × 8-10',3,90],['Lateral Raise','3 × 12-15',3,60]]],['Lower Body','Legs • Glutes',[['Front Squat','3 × 8',3,120],['Hip Thrust','3 × 10',3,90]]],['Rest','Recovery',[]]];
 function goHome(){go('home')}
-/* swipe between the main pages: swipe left = next page, swipe right = back to Home */
-(function(){const ORD=['home','check','work','diet','progress'];let s=null;
-const cur=()=>{const id=['home','guide','check','work','diet','progress'].find(i=>{const e=$(i);return e&&!e.classList.contains('hidden')});return id==='guide'?'home':id};
+/* swipe right on any internal page = back to Home. Swipe left does nothing. */
+(function(){let s=null;
+const cur=()=>['home','guide','check','work','diet','progress'].find(i=>{const e=$(i);return e&&!e.classList.contains('hidden')});
+const hs=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
 document.addEventListener('touchstart',e=>{const a=$('app');if(!a||a.classList.contains('hidden')||e.touches.length!==1){s=null;return}
-const t=e.target;if(t.closest&&t.closest('.wkc,.nx-dy,input,textarea,select,.abtn,#intake,#onb,.modal,[data-noswipe]')){s=null;return}
+const t=e.target;if((t.closest&&t.closest('.wkc,.nx-dy,input,textarea,select,.abtn,#intake,#onb,.modal,[data-noswipe]'))||hs(t)){s=null;return}
 s={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
 document.addEventListener('touchend',e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t;s=null;
-if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||dt>700)return;
+if(dx<70||Math.abs(dy)>dx*0.6||dt>700)return;
 try{if(window.getSelection&&String(getSelection()).length)return}catch(_){}
-const c=cur();if(!c)return;const i=ORD.indexOf(c);if(i<0)return;if(dx>0){if(c!=='home')go('home');return}const n=i+1;if(n>=ORD.length)return;go(ORD[n])},{passive:true})})();
+const c=cur();if(c&&c!=='home')go('home')},{passive:true})})();
+/* header: hides when scrolling down, comes back when scrolling up (public site + client app) */
+(function(){let ly=0,tk=false;
+const L=()=>document.querySelector('#landing .lh'),A=()=>document.querySelector('#app header');
+function setVar(show){const l=$('landing'),h=L();if(l&&h)l.style.setProperty('--lhh',show?h.offsetHeight+'px':'0px')}
+function upd(){tk=false;const y=Math.max(0,window.scrollY||0),d=y-ly;
+if(y<=8){[L(),A()].forEach(e=>e&&e.classList.remove('hh'));setVar(true);ly=y;return}
+if(Math.abs(d)<6)return;ly=y;const hide=d>0&&y>60;
+const l=$('landing'),a=$('app');
+if(l&&!l.classList.contains('hidden')){const h=L();if(h){h.classList.toggle('hh',hide);setVar(!hide)}}
+if(a&&!a.classList.contains('hidden')){const h=A();if(h){h.classList.toggle('hh',hide);if(hide)$('menu')&&$('menu').classList.add('hidden')}}}
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});
+addEventListener('resize',()=>{const h=L();if(h&&!h.classList.contains('hh'))setVar(true)});
+addEventListener('load',()=>setVar(true));setTimeout(()=>setVar(true),300)})();
 
-function go(v){['home','guide','diet','work','check','progress'].forEach(id=>$(id).classList.toggle('hidden',id!==v));const t=v==='guide'?'home':v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));({home:rHome,guide:rGuide,diet:rDiet,work:rWork,check:rCheck,progress:rProg}[v]||(()=>{}))();window.scrollTo(0,0)}
+function go(v){try{if($('app').classList.contains('wait'))v='home'}catch(e){}['home','guide','diet','work','check','progress'].forEach(id=>$(id).classList.toggle('hidden',id!==v));const t=v==='guide'?'home':v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));({home:rHome,guide:rGuide,diet:rDiet,work:rWork,check:rCheck,progress:rProg}[v]||(()=>{}))();window.scrollTo(0,0)}
 const TZ='Africa/Cairo';
 const dk=t=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(t);
 const addD=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -740,7 +776,7 @@ function gate(c){ if(!c.fromApp) return ""; if(c.status==="paused"||c.status==="
 function clr(){ $("err").textContent=""; ["u","p"].forEach(i=>$(i).classList.remove("bad")); }
 function bad(m,id){ clr(); $("err").textContent=m; $(id).classList.add("bad"); $(id).focus(); }
 ["u","p"].forEach(i=>$(i).addEventListener("input",clr));
-$("info").onclick = e => { e.preventDefault(); toast("Add program link or WhatsApp number"); };
+
 $("eye").onclick = () => { const p=$("p"); p.type = p.type==="password" ? "text" : "password"; };
 $("fp").onclick = e => { e.preventDefault(); toast("Contact your coach to reset"); };
 $("go").onclick = async () => {
@@ -773,8 +809,8 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.datas
 $("wa").onclick = e => { e.preventDefault(); toast("WhatsApp link: add coach number"); };
 
 const COACH_WA='';
-const T={en:{login:'Login',priv:'Your answers are private and only seen by your coach to build your plan.',h1a:'Your plan.',h1b:'Your coach.',h1c:'Real results.',sub:'Nutrition specialist \u00b7 Personal plans \u00b7 Weekly follow-up',vidl:'Meet your coach',join:'Apply for coaching',svT:'What you get',svS:'Simple, personal, and tracked every week.',s1:'Personal diet plan',s1d:'Meals built around your goal.',s2:'Workout plan',s2d:'Training that fits your level.',s3:'Daily check and weekly follow-up',s3d:'I review your progress every week.',trT:'Transformations',trS:'Real clients, real results.',fbT:'What clients say',fbS:'Messages from my clients.',fuT:'How I follow up',fuS:'Progress photos and weekly check-ins.',hwT:'How it works',hwS:'Three simple steps.',k1:'Join',k2:'Get your plan',k3:'Follow up weekly',plT:'Plans',plS:'Choose what fits you.',pm:'Monthly',pmu:'EGP / month',pq:'3 months',pqu:'EGP / 3 months',hot:'Most popular',f1:'Diet plan',f2:'Workout plan',f3:'Daily check',f4:'Everything in Monthly',f5:'Weekly follow-up',f6:'Priority support',rgT:'Apply for coaching',rgS:'Answer a few questions and I will build your plan.',nm:'Full name',ph:'Phone (WhatsApp)',g1:'Lose weight',g2:'Build muscle',g3:'Stay fit',send:'Start your application',alT:'Already a client?',alS:'Log in to see your plan.',ph1:'Photo',err:'Please enter your name and phone.',thx:'Thank you! I will contact you soon.',novid:'Intro video coming soon'},
-ar:{login:'تسجيل الدخول',priv:'إجاباتك خاصة ولا يراها إلا مدربك لبناء خطتك.',h1a:'خطتك.',h1b:'مدربك.',h1c:'نتيجة حقيقية.',sub:'أخصائي تغذية \u00b7 خطط مخصصة \u00b7 متابعة أسبوعية',vidl:'تعرّف على مدربك',join:'قدّم الآن للتدريب',svT:'ماذا ستحصل عليه',svS:'بسيطة، شخصية، ومتابعة كل أسبوع.',s1:'خطة غذائية مخصصة',s1d:'وجبات مبنية على هدفك.',s2:'خطة التمارين',s2d:'تمارين تناسب مستواك.',s3:'المتابعة اليومية والأسبوعية',s3d:'أراجع تقدمك كل أسبوع.',trT:'نتائج العملاء',trS:'عملاء حقيقيون، نتائج حقيقية.',fbT:'آراء العملاء',fbS:'رسائل من عملائي.',fuT:'كيف أتابعك',fuS:'صور التقدم والمراجعة الأسبوعية.',hwT:'كيف يعمل',hwS:'ثلاث خطوات بسيطة.',k1:'اشترك',k2:'استلم خطتك',k3:'تابع أسبوعيًا',plT:'الباقات',plS:'اختر ما يناسبك.',pm:'شهري',pmu:'جنيه / شهر',pq:'3 شهور',pqu:'جنيه / 3 شهور',hot:'الأكثر طلبًا',f1:'خطة غذائية',f2:'خطة تمارين',f3:'متابعة يومية',f4:'كل ما في الباقة الشهرية',f5:'متابعة أسبوعية',f6:'دعم أولوية',rgT:'قدّم للتدريب',rgS:'أجب عن بعض الأسئلة وسأجهّز لك خطتك.',nm:'الاسم بالكامل',ph:'رقم الهاتف (واتساب)',g1:'إنقاص الوزن',g2:'بناء العضلات',g3:'الحفاظ على اللياقة',send:'ابدأ طلبك',alT:'لديك حساب بالفعل؟',alS:'سجّل دخولك لمشاهدة خطتك.',ph1:'صورة',err:'من فضلك أدخل الاسم ورقم الهاتف.',thx:'شكرًا لك! سأتواصل معك قريبًا.',novid:'فيديو التعريف قريبًا'}};
+const T={en:{login:'Login',priv:'Your answers are private and only seen by your coach to build your plan.',h1a:'Real plans.',h1b:'Real follow-ups.',h1c:'Real results.',sub:'Nutrition specialist \u00b7 Personal plans \u00b7 Weekly follow-up',vidl:'Meet your coach',join:'Apply for coaching',svT:'What you get',svS:'Simple, personal, and tracked every week.',s1:'Personal diet plan',s1d:'Meals built around your goal.',s2:'Workout plan',s2d:'Training that fits your level.',s3:'Daily check and weekly follow-up',s3d:'I review your progress every week.',trT:'Transformations',trS:'Real clients, real results.',fbT:'What clients say',fbS:'Messages from my clients.',fuT:'How I follow up',fuS:'Progress photos and weekly check-ins.',hwT:'How it works',hwS:'Three simple steps.',k1:'Join',k2:'Get your plan',k3:'Follow up weekly',plT:'Plans',plS:'Choose what fits you.',pm:'Monthly',pmu:'EGP / month',pq:'3 months',pqu:'EGP / 3 months',hot:'Most popular',f1:'Diet plan',f2:'Workout plan',f3:'Daily check',f4:'Everything in Monthly',f5:'Weekly follow-up',f6:'Priority support',rgT:'Apply for coaching',rgS:'Answer a few questions and I will build your plan.',nm:'Full name',ph:'Phone (WhatsApp)',g1:'Lose weight',g2:'Build muscle',g3:'Stay fit',send:'Start your application',alT:'Already a client?',alS:'Log in to see your plan.',ph1:'Photo',err:'Please enter your name and phone.',thx:'Thank you! I will contact you soon.',novid:'Intro video coming soon'},
+ar:{login:'تسجيل الدخول',priv:'إجاباتك خاصة ولا يراها إلا مدربك لبناء خطتك.',h1a:'خطط حقيقية.',h1b:'متابعة حقيقية.',h1c:'نتيجة حقيقية.',sub:'أخصائي تغذية \u00b7 خطط مخصصة \u00b7 متابعة أسبوعية',vidl:'تعرّف على مدربك',join:'قدّم الآن للتدريب',svT:'ماذا ستحصل عليه',svS:'بسيطة، شخصية، ومتابعة كل أسبوع.',s1:'خطة غذائية مخصصة',s1d:'وجبات مبنية على هدفك.',s2:'خطة التمارين',s2d:'تمارين تناسب مستواك.',s3:'المتابعة اليومية والأسبوعية',s3d:'أراجع تقدمك كل أسبوع.',trT:'نتائج العملاء',trS:'عملاء حقيقيون، نتائج حقيقية.',fbT:'آراء العملاء',fbS:'رسائل من عملائي.',fuT:'كيف أتابعك',fuS:'صور التقدم والمراجعة الأسبوعية.',hwT:'كيف يعمل',hwS:'ثلاث خطوات بسيطة.',k1:'اشترك',k2:'استلم خطتك',k3:'تابع أسبوعيًا',plT:'الباقات',plS:'اختر ما يناسبك.',pm:'شهري',pmu:'جنيه / شهر',pq:'3 شهور',pqu:'جنيه / 3 شهور',hot:'الأكثر طلبًا',f1:'خطة غذائية',f2:'خطة تمارين',f3:'متابعة يومية',f4:'كل ما في الباقة الشهرية',f5:'متابعة أسبوعية',f6:'دعم أولوية',rgT:'قدّم للتدريب',rgS:'أجب عن بعض الأسئلة وسأجهّز لك خطتك.',nm:'الاسم بالكامل',ph:'رقم الهاتف (واتساب)',g1:'إنقاص الوزن',g2:'بناء العضلات',g3:'الحفاظ على اللياقة',send:'ابدأ طلبك',alT:'لديك حساب بالفعل؟',alS:'سجّل دخولك لمشاهدة خطتك.',ph1:'صورة',err:'من فضلك أدخل الاسم ورقم الهاتف.',thx:'شكرًا لك! سأتواصل معك قريبًا.',novid:'فيديو التعريف قريبًا'}};
 const MEDIA={video:'',transf:[],feed:[],follow:[]};
 let LG=/^ar/i.test(navigator.language||'')?'ar':'en';try{LG=localStorage.getItem('fh_lang')||LG}catch(e){}
 const phs=(l,n,h)=>Array.from({length:n},(_,i)=>`<div class='ph2' style='height:${h}px'>${l[i]?`<img src='${l[i]}' alt=''>`:`<span data-i='ph1'></span>`}</div>`).join('');
@@ -799,7 +835,7 @@ $('gd').onclick=()=>{$('menu').classList.add('hidden');go('guide')};
 function photoCard(){return `<div class='card'><b>Progress photos</b><div class='note' style='margin:10px 0'><b>Photos = progress.</b> Scale lies. Front, side and back at every check-in.</div><div style='display:flex;gap:8px'>${['Front','Side','Back'].map(s=>`<label class='slot'>${S.ph&&S.ph[s]?`<img src='${S.ph[s]}' alt=''>`:s}<input type='file' accept='image/*' hidden onchange='addPh("${s}",this)'></label>`).join('')}</div></div>`}
 function addPh(s,i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);(S.ph=S.ph||{})[s]=c.toDataURL('image/jpeg',.7);save();rProg()};im.src=r.result};r.readAsDataURL(f)}
 const obKey=u=>'hasSeenBeforeYouStart:'+String(u.name).toLowerCase();
-function onbMaybe(c){let seen=c===CLIENTS.amr&&S.onb===true;try{seen=seen||localStorage.getItem(obKey(c))==='true'}catch(e){}if(!seen){try{localStorage.setItem(obKey(c),'true')}catch(e){}openOb()}}
+function onbMaybe(c){}
 function NCI(){const el=document.querySelector('.nci'),c=cu,ok=c.evalDay!==''&&c.evalDay!=null&&!isNaN(+c.evalDay);el.style.display=ok?'':'none';if(!ok)return;const hm=String(c.evalTime||'20:00').split(':').map(Number),k=dk(new Date()),dow=new Date(k+'T12:00:00Z').getUTCDay(),pr=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),nh=+pr.find(x=>x.type==='hour').value%24,nm=+pr.find(x=>x.type==='minute').value;let add=(+c.evalDay-dow+7)%7;if(add===0&&nh*60+nm>=hm[0]*60+hm[1])add=7;const t=new Date(Date.UTC(2000,0,1,hm[0],hm[1])).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC'});$('nci').textContent='Next evaluation \u00b7 '+new Date(addD(k,add)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+' \u00b7 '+t}
 const esc=s=>String(s==null?'':s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const IS=[{t:'Your details',kind:'info',f:[{k:'name',l:'Name',t:'text',r:1,ph:'Your full name',ac:'name'},{k:'phone',l:'Phone number',h:'For calls and WhatsApp',t:'tel',r:1,ph:'e.g. 01012345678',ac:'tel'},{k:'email',l:'Email',h:'You will use it to log in',t:'email',r:1,ph:'name@example.com',ac:'email'},{k:'pass',l:'Password',h:'At least 6 characters',t:'password',r:1,ac:'new-password'}]},
@@ -901,8 +937,8 @@ return `<div class='nx-meal'><div class='nx-mh'><span class='nx-mn'>${nt('meal')
 +altsHtml(m)+`</div>`}
 function nxGroc(pl,cur){const g=groc(pl);if(!g.length)return '';const st=x=>!!S.groc[vw+'|'+x.key],done=g.filter(st).length,all=done===g.length;
 if(!cur||all)return '';
-return `<div class='card'><h3>${nt('gl')}</h3><p>${done} / ${g.length} ${nt('bought')}</p>`+(all&&!gh?`<div class='item'>${nt('allB')}</div><button class='chip' onclick='gh=true;rDiet()'>${nt('showL')}</button> <button class='chip' onclick='resetGroc()'>${nt('resetL')}</button>`:g.map((x,i)=>{const on=st(x);return `<label class='gc'><input type='checkbox' ${on?'checked':''} onchange='tg(${i})'><i class='cbx'></i><span style='${on?'text-decoration:line-through;color:var(--mute)':''}'>${esc(x.name)}</span></label>`}).join('')+(all?`<button class='chip' onclick='gh=false;rDiet()'>${nt('hideL')}</button>`:''))+`</div>`}
-function nxSupps(pl){const L=suppsOf(pl),wt=pl.water&&String(pl.water).trim();let h=`<div class='card'><div class='nx-hd'>${NI.pill}<span>${nt('sup')}</span></div>`;
+return `<div class='card nx-wc nx-gl'><h3>${nt('gl')}</h3><p>${done} / ${g.length} ${nt('bought')}</p>`+(all&&!gh?`<div class='item'>${nt('allB')}</div><button class='chip' onclick='gh=true;rDiet()'>${nt('showL')}</button> <button class='chip' onclick='resetGroc()'>${nt('resetL')}</button>`:g.map((x,i)=>{const on=st(x);return `<label class='gc'><input type='checkbox' ${on?'checked':''} onchange='tg(${i})'><i class='cbx'></i><span style='${on?'text-decoration:line-through;color:var(--mute)':''}'>${esc(x.name)}</span></label>`}).join('')+(all?`<button class='chip' onclick='gh=false;rDiet()'>${nt('hideL')}</button>`:''))+`</div>`}
+function nxSupps(pl){const L=suppsOf(pl),wt=pl.water&&String(pl.water).trim();let h=`<div class='card nx-wc'><div class='nx-hd'>${NI.pill}<span>${nt('sup')}</span></div>`;
 if(wt)h+=`<div class='nx-wrow'>${NI.drop}<span>${nt('water')}</span><b dir='auto'>${esc(pl.water)}</b></div>`;
 if(!L.length)return h+(wt?'':`<p class='nx-empty'>${nt('none')}</p>`)+`</div>`;
 return h+L.map(s=>{const d=[['time',s.time],['freq',s.freq],['ins',s.note]].filter(x=>x[1]&&String(x[1]).trim());const hd=`<span class='nx-sn'>${esc(s.n)}</span>${s.dose?`<em>${esc(s.dose)}</em>`:''}`;
@@ -926,7 +962,7 @@ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
 obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
 pages.forEach((p,i)=>{const pg=3+i*3,ct=pg+1,im=pg+2,hh=p.h*PW/W,bg=p.bg;
 obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
-const cs=bg[0]+' '+bg[1]+' '+bg[2]+' rg -2 -2 '+(PW+4)+' '+(PH+4)+' re f q '+PW+' 0 0 '+hh.toFixed(2)+' 0 '+(PH-hh).toFixed(2)+' cm /Im0 Do Q';
+const cs=bg[0]+' '+bg[1]+' '+bg[2]+' rg -2 -2 '+(PW+4)+' '+(PH+4)+' re f q '+PW+' 0 0 '+hh.toFixed(2)+' 0 '+(PH-28-hh).toFixed(2)+' cm /Im0 Do Q';
 obj(ct,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
 offs[im]=len;add(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpg.length+' >>\nstream\n');add(p.jpg);add('\nendstream\nendobj\n')});
 const tot=3+n*3,x=len;let xr='xref\n0 '+tot+'\n0000000000 65535 f \n';for(let i=1;i<tot;i++)xr+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
@@ -938,14 +974,13 @@ const bgc=getComputedStyle(document.body).backgroundColor||'rgb(11,11,11)',m=bgc
 const box=document.createElement('div');box.id='nxcap';box.className='nx';box.setAttribute('dir',LG==='ar'?'rtl':'ltr');box.setAttribute('lang',LG);box.style.background=bgc;
 try{const lg=(()=>{try{return document.querySelector('#login .logo img').src}catch(e){return ''}})();
 box.innerHTML=`<div class='nx-phd'><div class='l'>${lg?`<img src='${esc(lg)}' alt=''>`:''}<b>FITNESS HUB</b></div><div class='r'><b>${esc(cu.name||'')}</b><span>${nt('wk')} ${vw}${wkRange(cu,vw)?' · <bdi>'+wkRange(cu,vw)+'</bdi>':''}</span></div></div>`+src.innerHTML;
-box.querySelectorAll('.back,.nx-top,.wkc,.nx-pdfb,.nx-dy').forEach(e=>e.remove());
+box.querySelectorAll('.back,.nx-top,.wkc,.nx-pdfb,.nx-dy,.nx-gl,.nx-note').forEach(e=>e.remove());
 box.querySelectorAll('.nx-alw,.nx-sp').forEach(e=>e.classList.add('open'));
-if(!box.querySelector('.gc')){const gh=nxGrocPdf(pl);if(gh){const t=document.createElement('div');t.innerHTML=gh;const sup=[...box.children].find(e=>e.querySelector&&e.querySelector('.nx-hd svg')&&e.querySelector('.nx-sp,.nx-empty,.nx-wrow'));if(sup)box.insertBefore(t.firstChild,sup);else box.appendChild(t.firstChild)}}
 document.body.appendChild(box);await new Promise(r=>setTimeout(r,150));
 const H=box.offsetHeight,Wc=box.offsetWidth,K=2;let cv;
 const opt={pixelRatio:K,backgroundColor:bgc,width:Wc,height:H,style:{position:'static',left:'0',top:'0',margin:'0',transform:'none'}};
 try{cv=await Promise.race([htmlToImage.toCanvas(box,opt),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),12000))])}catch(e){cv=await htmlToImage.toCanvas(box,Object.assign({skipFonts:true},opt))}
-const W=cv.width,PHc=Math.round(W*297/210),top=box.getBoundingClientRect().top;
+const W=cv.width,PGM=28,PHc=Math.round(W*(841.89-2*PGM)/595.28),top=box.getBoundingClientRect().top;
 const kids=[...box.children],cuts=[];kids.forEach((e,i)=>{if(e.classList.contains('nx-sec')||e.classList.contains('nx-phd'))return;cuts.push(Math.round((e.getBoundingClientRect().bottom-top)*K))});
 const pages=[];let y=0;const total=cv.height;
 while(y<total-2){const lim=y+PHc;let c=lim;if(total>lim){const ok=cuts.filter(v=>v>y+60&&v<=lim);if(ok.length)c=ok[ok.length-1]}else c=total;
@@ -1563,6 +1598,7 @@ let wkTxt,wkPct;if(w<1){const dd=Math.round((new Date(c.subStart+'T00:00:00Z')-n
 const hasW=+c.start>0&&+c.target>0&&+c.current>0,down=+c.start>=+c.target,moved=hasW?r1(down?c.start-c.current:c.current-c.start):0,toGo=hasW?Math.max(0,r1(Math.abs(c.current-c.target))):0;
 const kg=Z('kg','كجم'),cap=!hasW?Z('Your weights will appear here once your coach adds them.','أوزانك هتظهر هنا لما مدربك يضيفها.'):`<span>${moved>0?Z(moved+' kg '+(down?'lost':'gained'),(down?'نزل ':'زاد ')+moved+' كجم'):Z('Just getting started','لسه في البداية')}</span><span>${Z(toGo+' kg to go','باقي '+toGo+' كجم للهدف')}</span>`;
 const ev=evalTxt(),ini=esc(String(c.name||'?').trim().charAt(0).toUpperCase());
+const wait=!plansReady(c);try{$('app').classList.toggle('wait',wait)}catch(e){}
 const hero=`<div class="dh-card dh-hero"><div class="dh-top"><div class="dh-who"><div class="dh-av">${c.photo&&/^data:image|^https:/.test(c.photo)?`<img src="${esc(c.photo)}" alt="">`:ini}</div><div><p class="dh-hi">${wm}</p><h1 class="dh-name"><bdi>${first}</bdi></h1><p class="dh-wkt">${wkTxt}</p></div></div></div><div class="dh-body"><div class="dh-st"><div><small>${Z('STARTING WEIGHT','الوزن عند البداية')}</small><b>${nv(c.start)}<u>${kg}</u></b></div><div class="cur"><small>${Z('CURRENT WEIGHT','الوزن الحالي')}</small><b>${nv(c.current)}<u>${kg}</u></b></div><div><small>${Z('TARGET WEIGHT','الوزن المستهدف')}</small><b>${nv(c.target)}<u>${kg}</u></b></div></div>${hasW?`<div class="dh-pb2"><i style="width:${progPct(c)}%"></i></div>`:''}<div class="dh-cap">${cap}</div>${ev?`<div class="dh-ev">${ico('cal')}<span>${ev}</span></div>`:''}</div></div>`;
 // daily check
 const f=dcActive(),ok=dcAvail(f),Q=ok?dcQs(f):[],L=Q.length,A=dcA(f),n=Q.filter(q=>A[q.id]!=null).length,ak=dcAutoWeek(),evp=!ok&&weekDone(ak)&&evAvail(ak*7);
@@ -1576,9 +1612,14 @@ const wk=`<div class="dh-card dh-w go" role="button" tabindex="0" onclick="openW
 // nutrition
 const pl=planFor(c,curW(c));let nb;
 if(!pl)nb=`<div class="dh-empty"><b>${Z('YOUR PLAN IS ON THE WAY','خطتك في الطريق')}</b>${Z('Your coach is preparing your nutrition plan.','مدربك بيجهّز خطة التغذية بتاعتك.')}</div>`;
-else{const m=[['P',Z('Protein','بروتين'),pl.p],['C',Z('Carbs','كارب'),pl.c],['F',Z('Fat','دهون'),pl.f]].filter(x=>+x[2]>0);nb=`<p class="dh-sub" style="margin-top:14px">${Z('Week '+curW(c)+' meal plan','خطة الأسبوع '+curW(c)+' الغذائية')}${+pl.cal>0?' · <b style="color:var(--text)">'+fN(pl.cal)+' '+Z('Cal','سعر')+'</b>':''}</p><span class="dh-link">${Z('VIEW NUTRITION PLAN','عرض خطة التغذية')}${ico('ch')}</span>`}
+else{const m=[['P',Z('Protein','بروتين'),pl.p],['C',Z('Carbs','كارب'),pl.c],['F',Z('Fat','دهون'),pl.f]].filter(x=>+x[2]>0);nb=`<p class="dh-sub" style="margin-top:14px">${Z('Week '+curW(c),'الأسبوع '+curW(c))}${+pl.cal>0?' · <b style="color:var(--text)">'+fN(pl.cal)+' '+Z('Cal','سعر')+'</b>':''}</p><span class="dh-link">${Z('VIEW NUTRITION PLAN','عرض خطة التغذية')}${ico('ch')}</span>`}
 const nu=`<div class="dh-card dh-n go" role="button" tabindex="0" onclick="go('diet')" onkeydown="if(event.key==='Enter')go('diet')"><div class="dh-h"><div class="dh-ic">${ico('fk')}</div><div><p class="dh-t">${Z('NUTRITION PLAN','خطة التغذية')}</p><p class="dh-s">${Z('Your meals and supplements','وجباتك ومكملاتك')}</p></div></div>${nb}</div>`;
+if(wait){$('dh').innerHTML=hero+`<div class="dh-card dh-wait"><h2>${Z('WELCOME TO FITNESS HUB!','أهلاً بك في FITNESS HUB!')}</h2><p>${Z('YOUR PERSONALIZED PLANS ARE CURRENTLY BEING PREPARED. YOUR COACH WILL MAKE THEM AVAILABLE SOON.','جاري تجهيز خطتك الشخصية حالياً. سيتيحها لك مدربك قريباً.')}</p></div>`;return}
 $('dh').innerHTML=hero+wk+chk+nu}
+function plansReady(c){if(!c||(c===CLIENTS.amr&&!c.uid))return true;const w=(c.diet&&c.diet.weeks)||{},hasD=Object.keys(w).some(k=>w[k]&&((w[k].meals&&w[k].meals.length)||+w[k].cal>0)),hasW=!!(c.workout&&c.workout.days&&c.workout.days.some(d=>d&&d.ex&&d.ex.length));return hasD||hasW}
+/* new client waiting for plans: re-check the server so the dashboard appears automatically */
+async function waitPoll(){try{if(ROLE!=='client'||!cu||!cu.uid||document.hidden||!$('app').classList.contains('wait'))return;const rows=await rest('clients?id=eq.'+cu.uid+'&select=data');if(!rows||!rows.length)return;const d=rows[0].data||{};Object.assign(cu,d,{uid:cu.uid});if(plansReady(cu)){vw=curW(cu);rHome();go('home')}}catch(e){}}
+setInterval(waitPoll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)waitPoll()});
 function openWorkout(){const t=todayWk();if(t)wd=t.i;go('work')}
 function setAppLang(){const A=$('app');if(!A)return;A.dir=LG==='ar'?'rtl':'ltr';A.lang=LG;
 [['tb-home','Home','الرئيسية'],['tb-check','Daily Check','المتابعة اليومية'],['tb-work','Workout','التمارين'],['tb-diet','Nutrition','التغذية'],['tb-progress','Progress','التقدم']].forEach(x=>{const e=$(x[0]);if(e)e.textContent=Z(x[1],x[2])});
