@@ -1777,14 +1777,15 @@ const termsTxt=()=>LG==='ar'&&BRAND.termsAr?BRAND.termsAr:BRAND.terms;
 try{seedBrand();applyBrand()}catch(e){}
 const SB={url:'https://kbybsuaxbpoeemfwydof.supabase.co',key:'sb_publishable_krbj8kI2OGxg478SoljReA_zIwfPYXu',admin:'a53e1de3-fffe-4052-8bcf-0bbd99292ee6'};
 var ROLE='',SES=null,PT=null,BUSY=false,LASTP={};
-try{SES=JSON.parse(localStorage.getItem('fh_sb')||sessionStorage.getItem('fh_sb')||'null')}catch(e){}
-function sesSave(s){SES=s;try{localStorage.removeItem('fh_sb');sessionStorage.removeItem('fh_sb');if(s)(s.keep?localStorage:sessionStorage).setItem('fh_sb',JSON.stringify(s))}catch(e){}}
+try{SES=JSON.parse(localStorage.getItem('fh_sb')||sessionStorage.getItem('fh_sb')||'null');if(SES&&!SES.keep&&SES.t0&&Date.now()-SES.t0>432e5){SES=null;localStorage.removeItem('fh_sb');sessionStorage.removeItem('fh_sb')}}catch(e){}
+function sesSave(s){if(s&&!s.t0)s.t0=Date.now();SES=s;try{localStorage.removeItem('fh_sb');sessionStorage.removeItem('fh_sb');if(s){const j=JSON.stringify(s);try{localStorage.setItem('fh_sb',j)}catch(e){}try{sessionStorage.setItem('fh_sb',j)}catch(e){}}}catch(e){}}
 async function sbf(path,o){o=o||{};const h=Object.assign({apikey:SB.key,'Content-Type':'application/json'},o.h||{});const t=o.tok!==undefined?o.tok:(SES&&SES.access_token);if(t)h.Authorization='Bearer '+t;
  const r=await fetch(SB.url+path,{method:o.m||'GET',headers:h,body:o.b!==undefined?JSON.stringify(o.b):undefined});let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const e=new Error((j&&(j.msg||j.error_description||j.message||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j}
 const sbSignUp=(email,password)=>sbf('/auth/v1/signup',{m:'POST',b:{email,password},tok:null});
 const sbSignIn=(email,password)=>sbf('/auth/v1/token?grant_type=password',{m:'POST',b:{email,password},tok:null});
-async function sbRef2(){if(!SES||!SES.refresh_token)return 'bad';try{const j=await sbf('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:SES.refresh_token},tok:null});j.keep=SES.keep;sesSave(j);return 'ok'}catch(e){return(e.status>=400&&e.status<500&&e.status!==408&&e.status!==429)?'bad':'net'}}
+let _rf=null;function sbRef2(){if(!_rf)_rf=sbRef2x().finally(()=>{_rf=null});return _rf}
+async function sbRef2x(){if(!SES||!SES.refresh_token)return 'bad';try{const j=await sbf('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:SES.refresh_token},tok:null});j.keep=SES.keep;j.t0=SES.t0;sesSave(j);return 'ok'}catch(e){return(e.status>=400&&e.status<500&&e.status!==408&&e.status!==429)?'bad':'net'}}
 async function sbRefresh(){return (await sbRef2())==='ok'}
 async function rest(p,o){o=o||{};try{return await sbf('/rest/v1/'+p,o)}catch(e){if((e.status===401||/jwt/i.test(e.message))&&o.tok===undefined&&await sbRefresh())return sbf('/rest/v1/'+p,o);throw e}}
 const UPS={m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'}};
