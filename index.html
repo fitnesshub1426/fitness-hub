@@ -2121,7 +2121,7 @@ function qaAdd(mi){const el=document.getElementById('qa'+mi);if(!el)return;const
 function mTog(i){AV.mo=AV.mo||{};AV.mo[i]=!AV.mo[i];const b=document.getElementById('mb'+i),l=document.getElementById('ml'+i);if(b)b.classList.toggle('open',!!AV.mo[i]);if(l)l.classList.toggle('o',!!AV.mo[i])}
 function dCalc(){AV.dcalc=!AV.dcalc;rAdmin()}
 const kgS=v=>(+v>0?(Math.round(+v*10)/10)+' kg':'—');
-function wbox(c){return `<div class='wbx'><div><small>STARTING WEIGHT</small><b>${kgS(c.start)}</b></div><div><small>CURRENT WEIGHT</small><b>${kgS(c.current)}</b></div></div>`}
+function wbox(c){return `<div class='wbx'><div><small>WEIGHT</small><b>${kgS(c.start)}</b></div><div><small>TARGET WEIGHT</small><b>${kgS(c.target)}</b></div></div>`}
 function calcCard(c){return `<div class='card' style='padding:14px'><div class='sl' style='margin:0 0 10px'>CALCULATIONS</div><div class='kv'><span>Client</span><b>${esc(c.name)}</b></div><div class='kv'><span>Week</span><b>${AV.pw}</b></div><p class='mu2' style='margin:12px 0 0;line-height:1.6'>No calculations added yet.</p></div>`}
 function evBox(c){const e=c.evals&&c.evals[AV.pw],has=!!(e&&Array.isArray(e.answers)&&e.answers.length);return `<div class='card evb'><div><b>WEEK ${AV.pw} EVALUATION</b><small class='mu2'>${has?'Submitted'+(e.at?' '+fmT(e.at):''):'Not submitted yet'}</small></div><button class='abtn pri' onclick='AV.pt="ev";rAdmin()'>OPEN EVALUATION</button></div>`}
 function appFor(c){const L=S.intake||[],em=String(c.email||'').toLowerCase();return (c.appId&&L.find(r=>r.id===c.appId))||(c.uid&&L.find(r=>r.uid===c.uid))||(em&&L.find(r=>String(r.email||'').toLowerCase()===em))||null}
