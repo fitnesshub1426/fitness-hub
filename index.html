@@ -844,7 +844,12 @@ div.lw{display:block;grid-template-columns:none;margin-top:12px}div.lw .lwh2,div
 .pubar:not(.on){padding:0;border:0;display:block}.pubar:not(.on) button{width:100%;padding:16px;font-size:14px;border-radius:12px}.pubar.on{padding:14px 16px}
 .cst>div{cursor:pointer}.cst>div.on{border-color:var(--or)}
 .cst{margin-bottom:12px}
-.mrect{border:1px solid var(--line);background:#101010;border-radius:12px;padding:12px;margin-bottom:12px}.mlin{margin-bottom:4px}.mlp{padding:8px 2px 2px;font-size:14px}.dsec{background:#101010;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.dsec small{display:block;font-size:10px;letter-spacing:1px;color:var(--or);margin-bottom:6px}.dsec div{padding:3px 0;font-size:14px}#am.pdiet .card.box{border:1px solid #333!important;border-radius:14px!important;padding:14px!important;background:#141414!important;margin:14px 0 0!important}.wsx{border-top:1px solid var(--line);padding:10px 0}.wsx:first-of-type{border-top:0}.dsx{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.dsx em{display:block;font-size:12px;color:var(--mute);font-style:normal}.dsv{flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--or);border-radius:50%;color:#111}.dsv svg{width:16px;height:16px}.wkc.dsub{margin:-2px 0 12px}.wkc.dsub button{border-radius:10px}</style>
+.mrect{border:1px solid var(--line);background:#101010;border-radius:12px;padding:12px;margin-bottom:12px}.mlin{margin-bottom:4px}.mlp{padding:8px 2px 2px;font-size:14px}.dsec{background:#101010;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.dsec small{display:block;font-size:10px;letter-spacing:1px;color:var(--or);margin-bottom:6px}.dsec div{padding:3px 0;font-size:14px}#am.pdiet .card.box{border:1px solid #333!important;border-radius:14px!important;padding:14px!important;background:#141414!important;margin:14px 0 0!important}.wsx{border-top:1px solid var(--line);padding:10px 0}.wsx:first-of-type{border-top:0}.dsx{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.dsx em{display:block;font-size:12px;color:var(--mute);font-style:normal}.dsv{flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--or);border-radius:50%;color:#111}.dsv svg{width:16px;height:16px}.wkc.dsub{margin:-2px 0 12px}.wkc.dsub button{border-radius:10px}
+.mtr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.mtr label{font-size:13px;color:var(--mute);flex:1}.mtr input{width:120px;text-align:right}.mtr small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.mto{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.mto span{font-size:13px;color:var(--mute)}.mto b{font-size:20px}
+.mto.big{border-color:var(--or);background:#2a1d08}.mto.big b{color:var(--or);font-size:26px}
+.wkc button.mtb{border-style:dashed}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"></head>
 <body>
 
@@ -2704,5 +2709,29 @@ function payDel(id){if(AV.pdel!==id){AV.pdel=id;rAdmin();return}const c=CLIENTS[
 function payEdSave(id){const c=CLIENTS[AV.id],amt=+$('pe-a').value;if(!(amt>0)){toast('Enter the amount');return}
  if(id==='init'){const r=appFor(c);if(r&&r.payment){r.payment.amount=amt;save()}}else{const x=(c.pays||[]).find(y=>y.id===id);if(x)x.amount=amt}
  AV.ped=null;saveDB();toast('Amount updated');rAdmin()}
+
+/* ===== Maintenance tab in the diet plan ===== */
+const mtN=v=>{v=parseFloat(v);return isFinite(v)?v:0};
+function mtMif(c){const w=mtN(c.current)||mtN(c.start),h=mtN(c.height),a=mtN(c.age),g=String(c.gender||'').trim().toLowerCase(),m=(g==='male'||g==='m'||g==='ذكر'),f=(g==='female'||g==='f'||g==='أنثى'||g==='انثى');if(!(w>0&&h>0&&a>0)||(!m&&!f))return 0;return Math.round(10*w+6.25*h-5*a+(m?5:-161))}
+function mtWd(c){let d=[];try{d=(adW().days)||[]}catch(e){d=(c.workout&&c.workout.days)||[]}return Math.min(7,d.filter(x=>x&&x.ex&&x.ex.length).length)}
+function mtData(c){const m=c.mt||{},auto=mtMif(c),bmr=mtN(m.bmr)>0?mtN(m.bmr):auto,days=(m.days!==undefined&&m.days!==''&&m.days!==null)?Math.min(7,Math.max(0,Math.round(mtN(m.days)))):mtWd(c),neat=mtN(m.neat),eat=mtN(m.eat),tdee=Math.round((neat*7+eat*days)/7);return {auto,bmr,neat,eat,days,tdee,mnt:Math.round(bmr+tdee),man:mtN(m.bmr)>0}}
+function mtOpen(){AV.dcalc=true;AV.mo={};AV.rr=false;AV.rm=false;AV.cp=false;rAdmin()}
+function mtUp(){const c=CLIENTS[AV.id],d=mtData(c),a=$('mt-tdee'),b=$('mt-mnt');if(a)a.textContent=d.tdee||0;if(b)b.textContent=d.mnt||0}
+function mtSet(k,v){const c=CLIENTS[AV.id];c.mt=c.mt||{};if(v===''||v===null)delete c.mt[k];else c.mt[k]=mtN(v);mtUp()}
+function mtSave(k){saveDB();if(k==='bmr')rAdmin()}
+function mtAuto(){const c=CLIENTS[AV.id];if(c.mt)delete c.mt.bmr;saveDB();rAdmin()}
+function calcCard(c){const d=mtData(c),m=c.mt||{},w=mtN(c.current)||mtN(c.start),inp=(k,v,ph)=>`<input class='ti s' id='mt-${k}' type='number' inputmode='decimal' value='${v===undefined||v===null||v===''?'':esc(v)}' placeholder='${ph||''}' oninput='mtSet("${k}",this.value)' onchange='mtSave("${k}")'>`;
+ const src=d.man?`Manual value \u00b7 auto would be ${d.auto||'\u2014'}`:d.auto?`Auto · Mifflin-St Jeor · ${w} kg · ${mtN(c.height)} cm · ${mtN(c.age)} y · ${esc(c.gender)}`:`Weight, height, age or gender is missing — enter the BMR yourself`;
+ return `<div class='card' style='padding:14px'><div class='sl' style='margin:0 0 12px'>MAINTENANCE CALORIES</div>
+<div class='mtr'><label>BMR (kcal)<small>${src}</small></label>${inp('bmr',d.man?m.bmr:(d.auto||''),'BMR')}</div>
+${d.man&&d.auto?`<div style='text-align:right;margin:-4px 0 10px'><button class='abtn' onclick='mtAuto()'>USE AUTO (${d.auto})</button></div>`:''}
+<div class='mtr'><label>NEAT (kcal / day)</label>${inp('neat',m.neat,'0')}</div>
+<div class='mtr'><label>EAT (kcal / session)</label>${inp('eat',m.eat,'0')}</div>
+<div class='mtr'><label>Training days / week</label>${inp('days',(m.days!==undefined&&m.days!==''&&m.days!==null)?m.days:d.days,'0-7')}</div>
+<div class='mto'><span>TDEE</span><b><span id='mt-tdee' style='font-size:inherit;color:inherit'>${d.tdee||0}</span></b></div>
+<div class='mto big'><span>Maintenance calories</span><b><span id='mt-mnt' style='font-size:inherit;color:inherit'>${d.mnt||0}</span></b></div></div>`}
+const _pbMt=planBar;
+planBar=function(c,plus){let h=_pbMt(c,plus);if(AV.tab!=='plans')return h;if(AV.dcalc)h=h.split("class='on'").join("class=''");return h.replace(/<\/div>\s*$/,`<button class='mtb ${AV.dcalc?'on':''}' onclick='mtOpen()'>Maintenance</button></div>`)};
+function wkPick(w){AV.dcalc=false;AV.mo={};AV.pw=w;AV.w=w;AV.rr=false;AV.rm=false;AV.cp=false;AV.lp=null;rAdmin()}
 </script></body>
 </html>
